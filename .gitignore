@@ -1,0 +1,17 @@
+# Python
+venv/
+__pycache__/
+*.pyc
+
+# Mac
+.DS_Store
+
+# Streamlit secrets - IMPORTANTE não subir senha
+.streamlit/secrets.toml
+
+# Arquivos de teste
+*copy.py
+*_copy.py
+app_pages/z_bck.py
+core/database\ copy.py
+core/permissions_old.py
