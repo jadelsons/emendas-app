@@ -3,42 +3,14 @@ import importlib
 from core.database import run_query
 from core.permissivos import get_visible_menu, is_gestor, get_grupos_usuario
 
-st.set_page_config(page_title="Emendas Parlamentares", page_icon="🏛️", layout="wide", initial_sidebar_state="expanded")
+st.set_page_config(page_title="Emendas Parlamentares", page_icon="🏛", layout="wide", initial_sidebar_state="expanded")
 
-st.markdown("""
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
-html, body, [class*="css"] { font-family: 'Inter', sans-serif; }
-
-/* FUNDO */
-.stApp, section.main > div, div[data-testid="stAppViewContainer"], div[data-testid="block-container"] { background: #F6F6F7!important; }
-
-.card-white {
-    background: white;
-    border-radius: 14px;
-    padding: 14px 16px;
-    border: 1px solid #f0efe9;
-    margin-bottom: 12px;
-    text-align: left!important;
-}
-.card-white * { text-align: left!important; }
-
-.badge-grupo {
-    background: #06B6D4;
-    color: white;
-    border-radius: 6px;
-    padding: 2px 8px;
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: 0.5px;
-    display: inline-block;
-    margin-top: 6px;
-}
-
-/* SIDEBAR */
-div[data-testid="stSidebar"] { background: white; border-right: 1px solid #efede9; }
-
-/* SANFONA */
+# ===== CSS BLINDADO ANTI-TRADUCAO + MENU ORIGINAL =====
+st.markdown('<meta name="google" content="notranslate">', unsafe_allow_html=True)
+st.components.v1.html("""
+<script>
+const css = `
+section[data-testid="stSidebar"] { background: white!important; border-right: 1px solid #efede9!important; }
 section[data-testid="stSidebar"] div[data-testid="stExpander"] {
     border: 1px solid #efede9!important;
     border-radius: 12px!important;
@@ -55,8 +27,6 @@ section[data-testid="stSidebar"] div[data-testid="stExpander"] summary {
     color: #444!important;
     border-radius: 12px!important;
 }
-
-/* DESTAQUE MAIOR - GRUPO ATIVO */
 .grupo-ativo div[data-testid="stExpander"] {
     border: 2px solid #06B6D4!important;
     box-shadow: 0 6px 18px rgba(6,182,212,0.25)!important;
@@ -70,8 +40,6 @@ section[data-testid="stSidebar"] div[data-testid="stExpander"] summary {
     fill: white!important;
     font-weight: 900!important;
 }
-
-/* ITENS À ESQUERDA */
 section[data-testid="stSidebar"] div[data-testid="stExpander"] button {
     text-align: left!important;
     justify-content: flex-start!important;
@@ -92,13 +60,35 @@ section[data-testid="stSidebar"] div[data-testid="stExpander"] button[kind="prim
     box-shadow: 0 3px 10px rgba(6,182,212,0.35)!important;
     transform: scale(1.02);
 }
+`;
+const parentDoc = window.parent.document;
+let style = parentDoc.getElementById('fix-menu-style');
+if (!style) {
+  style = parentDoc.createElement('style');
+  style.id = 'fix-menu-style';
+  style.setAttribute('translate','no');
+  style.className = 'notranslate';
+  parentDoc.head.appendChild(style);
+}
+style.innerHTML = css;
+</script>
+""", height=0)
+
+st.markdown("""
+<style translate="no" class="notranslate">
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
+html, body, [class*="css"] { font-family: 'Inter', sans-serif; }
+.stApp, section.main > div, div[data-testid="stAppViewContainer"], div[data-testid="block-container"] { background: #F6F6F7!important; }
+.card-white { background: white; border-radius: 14px; padding: 14px 16px; border: 1px solid #f0efe9; margin-bottom: 12px; text-align: left!important; }
+.card-white * { text-align: left!important; }
+.badge-grupo { background: #06B6D4; color: white; border-radius: 6px; padding: 2px 8px; font-size: 10px; font-weight: 800; letter-spacing: 0.5px; display: inline-block; margin-top: 6px; }
 </style>
 """, unsafe_allow_html=True)
 
 def tela_login():
     c1,c2,c3 = st.columns([1,1.2,1])
     with c2:
-        st.markdown('<div class="card-white" style="margin-top:40px;"><h2>🏛️ Emendas</h2><p style="color:#9a9994; font-size:13px;">Sistema de Gestão de Emendas Parlamentares</p></div>', unsafe_allow_html=True)
+        st.markdown('<div class="card-white notranslate" translate="no" style="margin-top:40px;"><h2>🏛 Emendas</h2><p style="color:#9a9994; font-size:13px;">Sistema de Gestão de Emendas Parlamentares</p></div>', unsafe_allow_html=True)
         with st.form("login"):
             email = st.text_input("Email")
             senha = st.text_input("Senha", type="password")
@@ -156,16 +146,24 @@ def get_grupo_da_pagina_atual(pagina_id, menu_df):
         return row.iloc[0]['grupo_menu']
     return None
 
+MAPA_LABELS_FIX = {
+    'repasses': 'REPASSES',
+    'repassagens': 'REPASSES',
+    'emendas': 'EMENDAS',
+    'emendas_itens': 'ITENS EMENDA',
+    'dashboard': 'DASHBOARD',
+    'execucao': 'EXECUCAO',
+}
+
 with st.sidebar:
-    # TOPO COM GRUPO DO USUÁRIO
     grupos_user = get_grupos_usuario(id_usuario)
     grupo_txt = ", ".join(grupos_user) if grupos_user else "SEM GRUPO"
 
     st.markdown(f"""
-    <div class='card-white'>
+    <div class='card-white notranslate' translate='no'>
         <b>{st.session_state.get('nm_usuario','')}</b><br>
         <span style='font-size:11px; color:#9a9994;'>{st.session_state.get('email','')}</span><br>
-        <span class='badge-grupo'>{grupo_txt}</span>
+        <span class='badge-grupo notranslate' translate='no'>{grupo_txt}</span>
     </div>
     """, unsafe_allow_html=True)
 
@@ -187,11 +185,15 @@ with st.sidebar:
             if is_grupo_ativo:
                 st.markdown('<div class="grupo-ativo">', unsafe_allow_html=True)
 
-            # TODOS INICIAM ABERTOS
             with st.expander(f"{g} • {len(df_g)}", expanded=True):
                 for _, r in df_g.iterrows():
                     mod = r['id_modulo']
-                    nome = r['nm_aplicacao']
+                    nome_raw = str(r['nm_aplicacao'] or mod).strip()
+                    nome_lower = nome_raw.lower()
+                    nome = MAPA_LABELS_FIX.get(nome_lower, nome_raw.upper())
+                    if 'repass' in nome_lower:
+                        nome = 'REPASSES'
+
                     is_active = st.session_state['pagina_atual'] == mod
                     if st.button(f"{nome}", key=f"menu_{mod}", use_container_width=True, type="primary" if is_active else "secondary"):
                         st.session_state['pagina_atual'] = mod
@@ -227,15 +229,15 @@ MAPA_ARQUIVOS = {
     'emendas': 'emendas',
     'emendas_itens': 'emendas_itens',
     'repasses': 'repasses',
+    'repassagens': 'repasses',
+    'execucao': 'execucao',
 }
 arquivo = MAPA_ARQUIVOS.get(modulo_nome, modulo_nome)
 
-# tenta importar com fallback
 try:
     mod = importlib.import_module(f"app_pages.{arquivo}")
     mod.render()
 except ModuleNotFoundError:
-    # tenta com e sem prefixo sec_
     tentativas = [arquivo, f"sec_{arquivo}", arquivo.replace("sec_","")]
     for t in tentativas:
         try:
@@ -247,4 +249,3 @@ except ModuleNotFoundError:
     else:
         st.error(f"Arquivo não encontrado: app_pages/{arquivo}.py (id_modulo={modulo_nome})")
         st.info(f"Arquivos que o sistema tentou: {tentativas}")
-
